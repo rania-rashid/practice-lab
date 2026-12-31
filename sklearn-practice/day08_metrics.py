@@ -1,0 +1,23 @@
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score
+
+X, y = load_breast_cancer(return_X_y=True)
+y = 1 - y   # flip so that 1 means cancer
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s = scaler.transform(X_test)
+
+model = LogisticRegression().fit(X_train_s, y_train)
+pred = model.predict(X_test_s)
+
+print(confusion_matrix(y_test, pred))
+print("precision", round(precision_score(y_test, pred), 3))
+print("recall", round(recall_score(y_test, pred), 3))
+print("f1", round(f1_score(y_test, pred), 3))
